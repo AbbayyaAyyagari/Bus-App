@@ -1,435 +1,123 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bus Adugu: Telangana bus enquiry</title>
-<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&family=Noto+Sans+Telugu:wght@400;600&display=swap" rel="stylesheet">
+<html lang="te"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bus Adugu · బస్ అడుగు</title>
 <style>
-:root{--bg:#eef3f0;--card:#fff;--ink:#14231d;--board:#0f4d38;--led:#ffc83d}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1512;--card:#19251f;--ink:#e8f0ec;color-scheme:dark}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Mukta,'Noto Sans Telugu',sans-serif}
-header{background:var(--board);color:var(--led);padding:18px;border-bottom:6px solid var(--led)}
-h1{margin:0;font-size:1.8rem;font-weight:800}
-header p{margin:0;color:#fff}
-main{max-width:640px;margin:auto;padding:16px}
-.msg{background:var(--card);padding:10px 14px;border-radius:12px;margin:8px 0;white-space:pre-line}
-.me{margin-left:48px;border-right:5px solid var(--led)}
-.bot{margin-right:24px;border-left:5px solid var(--board)}
-button,input,select{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--board);border-radius:8px;padding:8px 12px}
-button{cursor:pointer}
-#mic{display:block;margin:16px auto;width:100%;background:var(--led);color:#14231d;font-size:1.4rem;font-weight:800;padding:18px}
-.row{display:flex;gap:8px}
-#q{flex:1;min-width:0}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-small{display:block;margin-top:12px}
-.board #count,.board #detail{white-space:pre-line}
-#stops{white-space:pre-line;text-align:left;color:#fff}
-summary{cursor:pointer;padding:6px}
-h2{font-size:1.1rem;margin:14px 0 6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-.grid button[aria-pressed=true]{background:var(--led);color:#14231d;font-weight:800}
-a{color:inherit}
-#big{position:fixed;inset:0;z-index:9;background:#fff;color:#000;display:grid;place-content:center;text-align:center;font-size:14vw;font-weight:800;padding:16px;white-space:pre-line}
+body{margin:0;background:#eef3f0;color:#14231d;font:17px/1.5 'Noto Sans Telugu',system-ui,sans-serif}
+header{background:#0f4d38;color:#ffc83d;padding:16px;border-bottom:6px solid #ffc83d}h1{margin:0;font-size:1.6rem}
+main{max-width:640px;margin:auto;padding:14px}
+input,select,button{font:inherit;padding:10px;border:2px solid #0f4d38;border-radius:8px;background:#fff;color:#14231d;box-sizing:border-box}
+input{width:100%;margin-bottom:8px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+#mic{width:100%;background:#ffc83d;font-weight:800;font-size:1.3rem;padding:16px}
+#out{background:#fff;border-left:6px solid #0f4d38;border-radius:8px;padding:12px;white-space:pre-line;margin:10px 0}
+#big{position:fixed;inset:0;background:#fff;display:grid;place-content:center;text-align:center;font-size:12vw;font-weight:800}
 #big[hidden]{display:none}
-#find{width:100%;margin-bottom:8px}
-#places{max-height:240px;overflow-y:auto}
-#info a{display:block;padding:8px 0;border-bottom:1px solid #8886}
-#log{max-height:45vh;overflow-y:auto}
-.board{background:#08130e;color:var(--led);border:4px solid var(--board);border-radius:6px;padding:16px;text-align:center;margin-bottom:12px}
-.board b{display:block;font-size:2.6rem;line-height:1.2;font-variant-numeric:tabular-nums}
-.board.urgent{border-color:#e5484d}
-.board select,.board a{margin:8px 4px 0}
-.board a{color:#fff;display:inline-block}
-</style>
-</head>
-<body>
-<header><h1>Bus Adugu · బస్ అడుగు</h1><p>Ask about your bus in Telugu or English</p></header>
+</style></head><body>
+<header><h1>Bus Adugu · బస్ అడుగు</h1>హైదరాబాద్ సిటీ బస్సులు · Hyderabad city buses</header>
 <main>
-<div id="log" aria-live="polite"></div>
-
+<div id="out" aria-live="polite">బస్ సమాచారం లోడ్ అవుతోంది · Loading bus data…</div>
 <button id="mic">🎤 నొక్కి అడగండి · Tap and ask</button>
-<button type="button" onclick="stopVoice()">⏹ Stop Speaking</button>
-
-<p><label>మాట్లాడే భాష · Voice language <select id="lang"><option value="te-IN">తెలుగు · Telugu</option><option value="en-IN">ఇంగ్లీష్ · English</option></select></label></p>
-<div class="row"><input id="q" placeholder="ప్రశ్న టైప్ చేయండి · Type here" aria-label="మీ ప్రశ్న · Your question"><button id="send">అడగండి · Ask</button></div>
-<button id="near">📍 దగ్గరి స్టాప్ · Stop near me</button>
-<button id="cond">🪧 కండక్టర్‌కు చూపండి · Show to conductor</button>
-<div id="big" hidden></div>
-<h2>1. ఊరు ఎంచుకోండి · Pick a destination</h2>
-<input id="find" placeholder="🔍 వెతకండి · Search places" aria-label="వెతకండి · Search places">
-<div class="grid" id="places"></div>
-<h2>2. ఏం కావాలి? · What do you need?</h2>
-<div class="grid" id="topics"></div>
-<div class="msg bot" id="info" aria-live="polite">ముందు ఊరు ఎంచుకోండి · Pick a destination first</div>
-<p><a href="tel:04069440000">📞 హెల్ప్‌లైన్ · Helpline 040-69440000</a></p>
-<section class="board" id="board">
-<div id="dest">Where are you going? · ఎక్కడికి వెళ్ళాలి?</div>
-<b id="count">కింద అడగండి · Ask below</b>
-<div id="detail"></div>
-
-<p id="sim"></p>
-<label>స్టాప్‌కు ఎన్ని నిమిషాలు · Minutes to reach the stop <select id="walk"><option>5</option><option selected>10</option><option>20</option><option>30</option><option>45</option></select></label>
-<a id="share" target="_blank" rel="noopener" hidden>వాట్సాప్‌లో పంపండి · Send on WhatsApp</a>
-</section>
-
-
-<small><b>Demo data.</b> Timings, fares and platforms are made-up samples, not TGSRTC schedules. The helpline numbers are from published reports.</small>
-</main>
+<p><select id="lang"><option value="te-IN">తెలుగు · Telugu</option><option value="en-IN">ఇంగ్లీష్ · English</option></select></p>
+<input id="q" placeholder="ప్రశ్న టైప్ చేసి Enter · Type a question, press Enter">
+<input id="from" list="names" placeholder="ఎక్కడి నుంచి · From">
+<input id="to" list="names" placeholder="ఎక్కడికి · To"><datalist id="names"></datalist>
+<div class="g" id="btns"></div>
+<p><small>TGSRTC open-data scheduled timings (file dated 25 September 2026). Not live tracking. Fares are estimates from a published city fare chart, and can differ by bus type. No platform data.</small></p>
+</main><div id="big" hidden></div>
 <script>
-// SAMPLE DATA: replace with checked timings. Times are 24-hour.
-const routes=[
- {keys:['warangal','వరంగల్'],en:'Warangal',te:'వరంగల్',from:['JBS','జేబీఎస్'],plat:4,first:'05:00',last:'23:00',every:30,fare:{Express:180,Deluxe:210,'Super Luxury':250},type:'Express',mins:180},
- {keys:['nalgonda','నల్గొండ'],en:'Nalgonda',te:'నల్గొండ',from:['MGBS','ఎంజీబీఎస్'],plat:12,first:'05:30',last:'22:00',every:30,fare:{Express:130,Deluxe:150},type:'Express',mins:150},
- {keys:['airport','ఎయిర్ పోర్ట్','ఎయిర్‌పోర్ట్','విమానాశ్రయ'],en:'the Airport',te:'ఎయిర్‌పోర్ట్',from:['Koti','కోఠి'],plat:1,first:'04:00',last:'22:30',every:45,fare:{'Pushpak AC':300},type:'Pushpak AC',mins:75},
- {keys:['khammam','ఖమ్మం'],en:'Khammam',te:'ఖమ్మం',from:['Kukatpally','కూకట్‌పల్లి'],plat:2,first:'06:00',last:'21:00',every:60,fare:{'Super Luxury':340},type:'Super Luxury',mins:300},
- {keys:['medchal','మేడ్చల్','మెడ్చల్'],en:'Medchal',te:'మేడ్చల్',from:['Secunderabad','సికింద్రాబాద్'],plat:7,first:'05:00',last:'22:30',every:20,fare:{Ordinary:35},type:'Ordinary',mins:60},
- {keys:['karimnagar','కరీంనగర్'],en:'Karimnagar',te:'కరీంనగర్',from:['JBS','జేబీఎస్'],plat:9,first:'05:00',last:'23:30',every:30,fare:{Express:200,Deluxe:230},type:'Express',mins:200}
-];
-// Main stops, listed from memory: verify against the real route before use.
-const stops={
- Warangal:'JBS జేబీఎస్, Uppal ఉప్పల్, Ghatkesar ఘట్‌కేసర్, Bhongir భువనగిరి, Aler ఆలేరు, Jangaon జనగామ, Ghanpur ఘన్‌పూర్, Warangal వరంగల్',
- Nalgonda:'MGBS ఎంజీబీఎస్, LB Nagar ఎల్బీ నగర్, Hayathnagar హయత్‌నగర్, Choutuppal చౌటుప్పల్, Chityal చిట్యాల, Narketpally నార్కట్‌పల్లి, Nalgonda నల్గొండ',
- 'the Airport':'Koti కోఠి, Afzalgunj అఫ్జల్‌గంజ్, Aramghar ఆరాంఘర్, Shamshabad శంషాబాద్, Airport ఎయిర్‌పోర్ట్',
- Khammam:'Kukatpally కూకట్‌పల్లి, Ameerpet అమీర్‌పేట, LB Nagar ఎల్బీ నగర్, Choutuppal చౌటుప్పల్, Nakrekal నకిరేకల్, Suryapet సూర్యాపేట, Khammam ఖమ్మం',
- Medchal:'Secunderabad సికింద్రాబాద్, Bowenpally బోయిన్‌పల్లి, Suchitra సుచిత్ర, Kompally కొంపల్లి, Medchal మేడ్చల్',
- Karimnagar:'JBS జేబీఎస్, Alwal అల్వాల్, Shamirpet శామీర్‌పేట, Gajwel గజ్వేల్, Siddipet సిద్దిపేట, Karimnagar కరీంనగర్'
-};
-const stopList=r=>stops[r.en].split(', ').map((x,i)=>`${i+1}. ${x}`).join('\n');
-// More city places, SAMPLE timings and fares: name|తెలుగు|from|తెలుగు|via|minutes|fare
-`Uppal|ఉప్పల్|Secunderabad|సికింద్రాబాద్|Tarnaka, Habsiguda|45|30
-LB Nagar|ఎల్బీ నగర్|Secunderabad|సికింద్రాబాద్|Koti, Dilsukhnagar|70|40
-Dilsukhnagar|దిల్‌సుఖ్‌నగర్|Secunderabad|సికింద్రాబాద్|Koti, Malakpet|55|35
-Mehdipatnam|మెహదీపట్నం|Secunderabad|సికింద్రాబాద్|Lakdikapul, Masab Tank|50|35
-Ameerpet|అమీర్‌పేట|Secunderabad|సికింద్రాబాద్|Paradise, Begumpet|35|25
-Kukatpally|కూకట్‌పల్లి|Secunderabad|సికింద్రాబాద్|Balanagar|50|35
-Miyapur|మియాపూర్|Secunderabad|సికింద్రాబాద్|Balanagar, Kukatpally|70|40
-Hitech City|హైటెక్ సిటీ|Secunderabad|సికింద్రాబాద్|Ameerpet, Jubilee Hills, Madhapur|70|40
-Gachibowli|గచ్చిబౌలి|Secunderabad|సికింద్రాబాద్|Ameerpet, Jubilee Hills|80|45
-Kondapur|కొండాపూర్|Secunderabad|సికింద్రాబాద్|Ameerpet, Madhapur|75|45
-Patancheru|పటాన్‌చెరు|Koti|కోఠి|Ameerpet, Kukatpally, Miyapur|100|50
-ECIL|ఈసీఐఎల్|Secunderabad|సికింద్రాబాద్|Tarnaka, Moula Ali|50|30
-Charminar|చార్మినార్|Secunderabad|సికింద్రాబాద్|Koti, Afzalgunj|50|30
-Koti|కోఠి|Secunderabad|సికింద్రాబాద్|Narayanguda|35|25
-Secunderabad|సికింద్రాబాద్|Koti|కోఠి|Narayanguda|35|25
-Shamshabad|శంషాబాద్|Koti|కోఠి|Afzalgunj, Aramghar|60|40
-Hayathnagar|హయత్‌నగర్|Koti|కోఠి|Dilsukhnagar, LB Nagar|60|35
-Ghatkesar|ఘట్‌కేసర్|Secunderabad|సికింద్రాబాద్|Uppal|60|35
-Shamirpet|శామీర్‌పేట|Secunderabad|సికింద్రాబాద్|Alwal|55|35
-Kompally|కొంపల్లి|Secunderabad|సికింద్రాబాద్|Bowenpally, Suchitra|40|30`.split('\n').forEach(line=>{
-  const [en,te,from,fromTe,via,mins,fare]=line.split('|');
-  const keys=[en.toLowerCase(),te];
-  if(en==='Koti')keys.push('కోటీ');
-  routes.push({keys,en,te,from:[from,fromTe],plat:'—',first:'05:30',last:'22:30',every:20,fare:{Ordinary:+fare},type:'City bus',mins:+mins});
-  stops[en]=[`${from} ${fromTe}`,...via.split(', '),`${en} ${te}`].join(', ');
-});
-const isFrom=(s,r)=>r.keys.some(k=>new RegExp(`from\\s+(the\\s+)?${k}|${k}\\s+to\\b|${k}\\s*(నుంచి|నుండి)`,'i').test(s));
-// Outstation places. All timings and fares added below are SAMPLES: verify them.
-const more='Adilabad ఆదిలాబాద్,Asifabad ఆసిఫాబాద్,Bhadrachalam భద్రాచలం,Bhongir భువనగిరి,Bhupalpally భూపాలపల్లి,Gadwal గద్వాల,Jagtial జగిత్యాల,Jangaon జనగామ,Kamareddy కామారెడ్డి,Kothagudem కొత్తగూడెం,Mahabubabad మహబూబాబాద్,Mahbubnagar మహబూబ్‌నగర్,Mancherial మంచిర్యాల,Medak మెదక్,Mulugu ములుగు,Nagarkurnool నాగర్‌కర్నూల్,Narayanpet నారాయణపేట,Nirmal నిర్మల్,Nizamabad నిజామాబాద్,Peddapalli పెద్దపల్లి,Sangareddy సంగారెడ్డి,Siddipet సిద్దిపేట,Sircilla సిరిసిల్ల,Suryapet సూర్యాపేట,Vikarabad వికారాబాద్,Wanaparthy వనపర్తి,Yadagirigutta యాదగిరిగుట్ట,Srisailam శ్రీశైలం,Vijayawada విజయవాడ'.split(',').map(x=>{const [en,te]=x.split(' ');return{en,te,keys:[en.toLowerCase(),te]}});
-// Rough sample travel time in hours for each place
-const hrs={Adilabad:6,Asifabad:6,Bhadrachalam:7,Bhongir:1,Bhupalpally:5,Gadwal:4,Jagtial:4,Jangaon:2,Kamareddy:2,Kothagudem:6,Mahabubabad:4,Mahbubnagar:2,Mancherial:5,Medak:2,Mulugu:5,Nagarkurnool:3,Narayanpet:4,Nirmal:4,Nizamabad:4,Peddapalli:4,Sangareddy:1,Siddipet:2,Sircilla:3,Suryapet:3,Vikarabad:2,Wanaparthy:3,Yadagirigutta:2,Srisailam:5,Vijayawada:5};
-more.splice(0).forEach((m,i)=>{
-  const h=hrs[m.en], first=['05:00','05:30','06:00'][i%3], every=h>=5?90:h>=3?60:30;
-  routes.push({...m,from:['MGBS','ఎంజీబీఎస్'],plat:'—',first,last:'22:00',every,fare:{Express:h*65},type:'Express',mins:h*60});
-  stops[m.en]=`MGBS ఎంజీబీఎస్, ${m.en} ${m.te}`;
-});
-// SAMPLE platforms and fare types for every route
-routes.forEach((r,i)=>{
-  if(r.plat==='—')r.plat=1+i%12;
-  if(r.type==='Pushpak AC')return;
-  const [type,base]=Object.entries(r.fare)[0], x=n=>Math.round(base*n/5)*5;
-  r.fare=r.type==='City bus'||type==='Ordinary'
-    ?{Ordinary:base,'Metro Express':x(1.2),'Metro Deluxe':x(1.4)}
-    :{Express:x(1),Deluxe:x(1.15),'Super Luxury':x(1.35),'AC Sleeper':x(2),...r.fare};
-});
-const noTimes=m=>`${m.te}: సమయాలు ఇంకా లేవు. హెల్ప్‌లైన్ 040-69440000.\n${m.en}: timings not loaded yet. Call 040-69440000 or check the TGSRTC Gamyam app.`;
+const alias={'సికింద్రాబాద్':'secunderabad','కోఠి':'koti','కోటీ':'koti','ఎయిర్ పోర్ట్':'rgi airport','ఎయిర్‌పోర్ట్':'rgi airport','airport':'rgi airport','ఎంజీబీఎస్':'mgbs','జేబీఎస్':'jubilee bus station','jbs':'jubilee bus station','చార్మినార్':'charminar','అమీర్‌పేట':'ameerpet','మెహదీపట్నం':'mehdipatnam','కూకట్‌పల్లి':'kukatpally','ఎల్బీ నగర్':'lb nagar','దిల్‌సుఖ్‌నగర్':'dilsukhnagar','మియాపూర్':'miyapur','గచ్చిబౌలి':'gachibowli','కొండాపూర్':'kondapur','పటాన్‌చెరు':'patancheru','ఈసీఐఎల్':'ecil','ఉప్పల్':'uppal','హైటెక్ సిటీ':'hitech city','శంషాబాద్':'shamshabad','మేడ్చల్':'medchal','ఘట్‌కేసర్':'ghatkesar'};
 const $=id=>document.getElementById(id);
-let prev=null;
-const toMin=t=>{const [h,m]=t.split(':');return h*60+ +m};
-const clock=n=>{const h=Math.floor(n/60)%24;return `${h%12||12}:${String(n%60).padStart(2,'0')} ${h<12?'AM':'PM'}`};
-const now=()=>toMin(new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'}));
-
-function answer(text){
-  const s=text.toLowerCase(), te=/[\u0C00-\u0C7F]/.test(s), say=(e,t)=>te?t:e;
-  if(/care|helpline|contact|customer|కస్టమర్|హెల్ప్/.test(s))
-    return say('TGSRTC call centre: 040-69440000 or 040-23450033.','TGSRTC కాల్ సెంటర్: 040-69440000 లేదా 040-23450033.');
-  if(/seat|reach|arriv|track|సీట్|చేరు/.test(s))
-    return say('I don’t have live tracking or seat data yet. Please check the TGSRTC Gamyam app or booking site.','లైవ్ ట్రాకింగ్, సీట్ల సమాచారం ఇంకా నా దగ్గర లేదు. TGSRTC గమ్యం యాప్ లేదా బుకింగ్ సైట్ చూడండి.');
-  let r=routes.find(x=>x.keys.some(k=>s.includes(k.toLowerCase()))&&!isFrom(s,x));
-  if(!r && /^(and\b|what about|fare|last|next|stops|how much|మరి|ధర|చివరి)/.test(s) && !/\bto\b/.test(s)) r=prev;
-  const m=!r&&more.find(x=>x.keys.some(k=>s.includes(k))&&!isFrom(s,x));
-  if(m){prev=null;$('board').hidden=true;return noTimes(m)}
-  if(!r) return say('I don’t have data for that route yet. Pick a destination from the buttons.','ఆ రూట్ సమాచారం ఇంకా లేదు. బటన్లలో ఊరు ఎంచుకోండి.');
-  prev=r;
-  const name=say(r.en,r.te), from=say(r.from[0],r.from[1]), tag=say(' (sample schedule)',' (నమూనా సమయం)');
-  if(/fare|charge|price|cost|ticket|ధర|ఛార్జ|చార్జ/.test(s)){
-    const list=Object.entries(r.fare).map(([k,v])=>`${k}: ₹${v}`).join('\n');
-    return say(`Fare from ${from} to ${name} (sample):\n${list}`,`${from} నుంచి ${name} టికెట్ ధర (నమూనా):\n${list}`);
+// City fare per 2 km stage (older TGSRTC chart) plus the October 2025 surcharge. Estimates only.
+const chart={Ordinary:[10,10,15,15,15,20,20,20,20,25,25,25,25,25,30,30,30,30,30,35],'Metro Express':[10,15,15,20,20,20,20,25,25,25,25,25,30,30,30,30,30,35,35,35],'Metro Deluxe':[15,15,20,20,20,20,25,25,25,25,25,30,30,35,35,40,40,45,45,45]};
+function fares(km){
+  const n=Math.max(1,Math.ceil(km/2));
+  if(n>20)return 'Fare chart covers up to 40 km only. Call 040-69440000.';
+  return Object.entries(chart).map(([t,a])=>`${t}: ₹${a[n-1]+(n<=(t==='Metro Deluxe'?1:3)?5:10)}`).join('\n');
+}
+let D,keys=[],last='next',cur=null;
+const group=n=>{n=n.trim().toLowerCase();n=alias[n]||n;const r=new Set();if(n)D.s.forEach((s,i)=>{const x=s[0].toLowerCase();if(x===n||x.startsWith(n+' '))r.add(i)});return r};
+const clock=t=>{t%=1440;const h=Math.floor(t/60);return `${h%12||12}:${String(t%60).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+const now=()=>{const [h,m]=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Kolkata'}).split(':');return h*60+ +m};
+function find(a,b){
+  const F=group(a),T=group(b),seen=new Map();
+  for(const [no,st,off,starts,dist] of D.p){
+    const i=st.findIndex(x=>F.has(x));if(i<0)continue;
+    const j=st.findIndex((x,k)=>k>i&&T.has(x));if(j<0)continue;
+    for(const s of starts)seen.set(no+'|'+(s+off[i]),{no,dep:s+off[i],mins:off[j]-off[i],st:st.slice(i,j+1),km:(dist[j]-dist[i])/10});
   }
-  if(/stop|route|via|which bus|check ?point|స్టాప్|రూట్|ఏ బస్|మార్గ/.test(s))
-    return say(`${r.type} bus to ${name}. Main stops (please verify):\n${stopList(r)}`,`${name}కి ${r.type} బస్. ముఖ్యమైన స్టాప్‌లు (సరిచూసుకోండి):\n${stopList(r)}`);
-  if(/bus (no|number)|number|బస్ నంబర్|నంబర్/.test(s))
-    return say(`Bus number to ${name}: ${busNo(r)} (demo number, not a real TGSRTC one)`,`${name} బస్ నంబర్: ${busNo(r)} (నమూనా, అసలు నంబర్ కాదు)`);
-  if(/how many|all timings|ఎన్ని ?సార్లు|అన్ని సమయాలు/.test(s))
-    return say(`${trips(r).length} buses a day to ${name}${tag}:\n${trips(r).join(', ')}`,`${name}కి రోజుకు ${trips(r).length} బస్సులు${tag}:\n${trips(r).join(', ')}`);
-  const first=toMin(r.first), last=toMin(r.last), end=first+Math.floor((last-first)/r.every)*r.every;
-  if(/often|frequen|ఫ్రీక్వెన్సీ|ఎంతసేపు/.test(s))
-    return say(`Every ${r.every} minutes from ${from} to ${name}, ${clock(first)} to ${clock(end)}${tag}.`,`${from} నుంచి ${name}కి ప్రతి ${r.every} నిమిషాలకు బస్సు ఉంది. ${clock(first)} నుంచి ${clock(end)} వరకు${tag}.`);
-  const info=say(`${r.type}, platform ${r.plat}, about ${r.mins} minutes`,`${r.type}, ప్లాట్‌ఫాం ${r.plat}, సుమారు ${r.mins} నిమిషాలు`);
-  if(/last|final|చివరి|లాస్ట్/.test(s))
-    {
-    const before=clock(end-r.every), air=r.en==='the Airport';
-    return say(`Last bus from ${from} to ${name}: ${clock(end)}${tag}.\n${info}.\nAlternatives: take the earlier bus at ${before}${air?', check other Pushpak Airport Service pickup points, or book a cab':', or call 040-69440000 about other services'}.`,`${from} నుంచి ${name}కి చివరి బస్ ${clock(end)}${tag}.\n${info}.\nప్రత్యామ్నాయాలు: ${before} బస్ ఎక్కండి${air?', ఇతర పుష్పక్ ఎయిర్‌పోర్ట్ పికప్ పాయింట్లు చూడండి, లేదా క్యాబ్ బుక్ చేయండి':', లేదా ఇతర సర్వీసుల కోసం 040-69440000కు కాల్ చేయండి'}.`);
-  }
-  const t=now();
-  let next=t<=first?first:first+Math.ceil((t-first)/r.every)*r.every, day='';
-  if(next>end){next=first;day=say('tomorrow ','రేపు ')}
-  return say(`Next bus from ${from} to ${name}: ${day}${clock(next)}${tag}.\n${info}.`,`${from} నుంచి ${name}కి తర్వాతి బస్ ${day}${clock(next)}${tag}.\n${info}.`);
+  return [...seen.values()].sort((x,y)=>x.dep-y.dep);
 }
-
-function board(){
-  if(!prev)return;
-  $('board').hidden=false;
-  const r=prev,w=+$('walk').value,t=now(),first=toMin(r.first),end=first+Math.floor((toMin(r.last)-first)/r.every)*r.every;
-  const bus=t+w<=first?first:first+Math.ceil((t+w-first)/r.every)*r.every;
-  const gone=bus>end, b=gone?first:bus, wait=(b-w-t+1440)%1440;
-  $('dest').textContent=`${r.from[0]} → ${r.en} · ${r.te} (sample times)`;
-  $('count').textContent=gone?'ఇవాళ ఆలస్యమైంది · Too late today':wait===0?'ఇప్పుడే బయలుదేరండి · Leave now':`${wait>=60?Math.floor(wait/60)+'గం ':''}${wait%60} ని. లో బయలుదేరండి\nLeave in ${wait>=60?Math.floor(wait/60)+'h ':''}${wait%60} min`;
-  $('detail').textContent=gone?`రేపు మొదటి బస్ ${clock(first)}, ${clock((first-w+1440)%1440)}కి బయలుదేరండి.\nFirst bus tomorrow ${clock(first)}. Leave at ${clock((first-w+1440)%1440)}.`:`బస్ ${clock(b)}, ప్లాట్‌ఫాం ${r.plat}.${end-b<60?' ఇవే చివరి బస్సులు!':''}\nBus at ${clock(b)}, platform ${r.plat}.${end-b<60?' Last buses of the day!':''}`;
-  $('board').classList.toggle('urgent',gone||end-b<60||wait<=2);
-  
-  const ago=(t-first)%r.every, dep=t-ago, list=stops[r.en].split(', ');
-  $('sim').textContent=t>=first&&dep<=end&&ago<r.mins?`🚌 అనుకరణ · Simulated, not live: near ${list[Math.floor(ago/r.mins*(list.length-1))]}`:'🚌 అనుకరణ · Simulation: no bus on the way now';
-  $('share').hidden=false;
-  $('share').href='https://wa.me/?text='+encodeURIComponent(`I plan to take the ${clock(b)} bus from ${r.from[0]} to ${r.en}${gone?' tomorrow':''}. (Demo timing)`);
+function show(kind){
+  last=kind;
+  const a=$('from').value,b=$('to').value;
+  if(!a||!b)return say('ఎక్కడి నుంచి, ఎక్కడికి చెప్పండి.','Tell me both From and To.');
+  const l=find(a,b);cur=l;
+  if(!l.length)return say('ఈ డేటాలో నేరుగా బస్ దొరకలేదు. స్టాప్ పేరు మార్చి చూడండి.',`No direct bus found from ${a} to ${b} in this data. Try another stop name.`);
+  const reply=(te,en)=>say(`${a} నుంచి ${b}కి: ${te}`,`From ${a} to ${b}: ${en}`);
+  const t=now(),n=l.find(x=>x.dep>=t)||l[0],when=n.dep>=t?`${n.dep-t} min`:'tomorrow';
+  const line=x=>`${x.no} · ${clock(x.dep)} · ~${x.mins} min`;
+  const nos=[...new Set(l.map(x=>x.no))].join(', ');
+  if(kind==='last')return reply(`చివరి బస్: ${line(l.at(-1))}`,`Last bus: ${line(l.at(-1))}`);
+  if(kind==='all')return reply(`రోజుకు ${l.length} బస్సులు`,`${l.length} buses a day\n${l.map(line).join('\n')}`);
+  if(kind==='num')return reply(`బస్ నంబర్లు: ${nos}`,`Bus numbers: ${nos}`);
+  if(kind==='stops')return reply(`${n.no} ఆగే స్టాప్‌లు:`,`Stops of ${n.no}:\n${n.st.map((s,i)=>`${i+1}. ${D.s[s][0]}`).join('\n')}`);
+  if(kind==='fare')return reply(`అంచనా టికెట్ ధర (${n.km.toFixed(1)} కి.మీ):\n${fares(n.km)}`,`Estimated fare: ${fares(n.km).replace(/\n/g,', ')}. Route ${n.no}, ${n.km.toFixed(1)} km. Confirm with the conductor.`);
+  reply(`తర్వాతి బస్ ${n.no}, ${clock(n.dep)}`,`Next bus: ${line(n)}\nEstimated fare:\n${fares(n.km)}\n${n.dep>=t?'Leaves in':'First bus'} ${when}\nBoard at ${D.s[n.st[0]][0]}`);
 }
-$('walk').onchange=board;
-setInterval(board,15000);
-function add(text,cls){
-  const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;
-  $('log').append(d);d.scrollIntoView({block:'nearest'});
-}
-function speak(text){
+function say(te,en){
+  $('out').textContent=te+'\n'+en;
   if(!window.speechSynthesis)return;
-  const lang=/[\u0C00-\u0C7F]/.test(text)?'te':'en';
-  const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith(lang));
   speechSynthesis.cancel();
-  if(lang==='te'&&!v)return;
-  const u=new SpeechSynthesisUtterance(text);u.lang=lang+'-IN';if(v)u.voice=v;
-  speechSynthesis.speak(u);
+  const tel=$('lang').value==='te-IN',u=new SpeechSynthesisUtterance(tel?te:en.split('\n')[0]);u.lang=$('lang').value;speechSynthesis.speak(u);
 }
-// Gemini only works out what was asked; the answer always comes from the route data.
-async function understand(q){
-  try{
-    const res=await fetch('/api/ask',{method:'POST',body:JSON.stringify({q,places:routes.map(r=>r.keys[0])}),signal:AbortSignal.timeout(5000)});
-    if(!res.ok)return q;
-    const {intent,place}=await res.json();
-    const words={next:'next bus',last:'last bus',all:'how many',fare:'fare',stops:'stops',num:'bus number'}[intent];
-    if(!words||!routes.some(r=>r.keys[0]===place))return q;
-    return `${words} ${place}${/[\u0C00-\u0C7F]/.test(q)?' బస్':''}`;
-  }catch(e){return q}
+function parse(q){
+  let s=q.toLowerCase(),a='',b='';
+  for(const k of keys){
+    const i=s.indexOf(k);if(i<0)continue;
+    const before=s.slice(0,i),after=s.slice(i+k.length);
+    if(/from\s+$/.test(before)||/^\s*(నుంచి|నుండి|to\b)/.test(after))a=a||k;else b=b||k;
+    s=before+'#'+after;
+  }
+  if(a)$('from').value=a;if(b)$('to').value=b;
+  const kind=/last|final|చివరి|లాస్ట్/.test(s)?'last':/how many|all|ఎన్ని/.test(s)?'all':/fare|charge|price|ధర|ఛార్జ/.test(s)?'fare':/stop|route|స్టాప్|రూట్/.test(s)?'stops':/number|నంబర్/.test(s)?'num':'next';
+  return {kind,found:!!(a||b)};
 }
 async function ask(q){
-  q=q.trim();if(!q)return;
-  add(q,'me');$('q').value='';
-  const a=answer(await understand(q));add(a,'bot');speak(a);board();
+  if(!D||!q.trim())return;
+  const r=parse(q);
+  if(!r.found){
+    try{
+      const x=await (await fetch('/api/ask',{method:'POST',body:JSON.stringify({q,places:[...new Set(Object.values(alias))]}),signal:AbortSignal.timeout(5000)})).json();
+      if(x.place&&x.place!=='none'){$('to').value=x.place;r.found=true;if(['last','all','fare','stops','num'].includes(x.intent))r.kind=x.intent}
+    }catch(e){}
+  }
+  if(!r.found)return say('ఆ ఊరు ఈ డేటాలో దొరకలేదు.','I couldn’t find that place. This data covers Hyderabad city buses.');
+  show(r.kind);
 }
-$('send').onclick=()=>ask($('q').value);
 $('q').onkeydown=e=>{if(e.key==='Enter')ask($('q').value)};
-
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-let recognition = null;
-
-function speak(text) {
-  if (!('speechSynthesis' in window)) return;
-
-  window.speechSynthesis.cancel();
-
-  const isTelugu = /[\u0C00-\u0C7F]/.test(text);
-  const msg = new SpeechSynthesisUtterance(text);
-
-  msg.lang = isTelugu ? 'te-IN' : 'en-IN';
-  msg.rate = 0.95;
-
-  const voices = speechSynthesis.getVoices();
-  const voice = voices.find(v =>
-    v.lang.toLowerCase().startsWith(isTelugu ? 'te' : 'en-in')
-  );
-
-  if (voice) msg.voice = voice;
-
-  speechSynthesis.speak(msg);
-}
-
-function startVoice() {
-  if (!SR) {
-    add('Voice input is not supported. Please use Chrome.', 'bot');
-    return;
-  }
-
-  if (recognition) {
-    try { recognition.stop(); } catch(e) {}
-  }
-
-  recognition = new SR();
-  recognition.lang = $('lang').value;
-  recognition.continuous = false;
-  recognition.interimResults = false;
-
-  recognition.onstart = () => {
-    $('mic').textContent = '🎙️ Listening...';
-  };
-
-  recognition.onresult = e => {
-    const question = e.results[0][0].transcript;
-    $('mic').textContent = '🎙️ Ask by voice';
-    ask(question);
-  };
-
-  recognition.onerror = e => {
-    $('mic').textContent = '🎙️ Ask by voice';
-    add('Voice input failed: ' + e.error, 'bot');
-  };
-
-  recognition.onend = () => {
-    $('mic').textContent = '🎙️ Ask by voice';
-  };
-
-  recognition.start();
-}
-
-$('mic').onclick = startVoice;
- function stopVoice() {
-  window.speechSynthesis.cancel();
-
-  if (recognition) {
-    try {
-      recognition.stop();
-    } catch(e) {}
-  }
-
-  $('mic').textContent = '🎙️ Ask by voice';
-}
-
-  r.onend=()=>$('mic').textContent='🎤 నొక్కి అడగండి · Tap and ask';
-  r.start();
-};
-
-// VOICE TO VOICE - BUS ADUGU
-
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let recognition = null;
-
-function speak(text) {
-  if (!window.speechSynthesis) return;
-
-  speechSynthesis.cancel();
-
-  const isTelugu = /[\u0C00-\u0C7F]/.test(text);
-  const msg = new SpeechSynthesisUtterance(text);
-
-  msg.lang = isTelugu ? 'te-IN' : 'en-IN';
-  msg.rate = 0.95;
-
-  const voices = speechSynthesis.getVoices();
-  const voice = voices.find(v =>
-    v.lang.toLowerCase().startsWith(isTelugu ? 'te' : 'en-in')
-  );
-
-  if (voice) msg.voice = voice;
-
-  speechSynthesis.speak(msg);
-}
-
-function startVoice() {
-  if (!SR) {
-    add('Voice recognition is unavailable. Please use Chrome.', 'bot');
-    return;
-  }
-
-  if (recognition) {
-    try { recognition.stop(); } catch(e) {}
-  }
-
-  speechSynthesis.cancel();
-
-  recognition = new SR();
-  recognition.lang = $('lang').value;
-  recognition.continuous = false;
-  recognition.interimResults = false;
-
-  recognition.onstart = () => {
-    $('mic').textContent = '🎙️ Listening...';
-  };
-
-  recognition.onresult = e => {
-    const question = e.results[0][0].transcript;
-    $('mic').textContent = '🎤 నొక్కి అడగండి · Tap and ask';
-    ask(question);
-  };
-
-  recognition.onerror = e => {
-    $('mic').textContent = '🎤 నొక్కి అడగండి · Tap and ask';
-    add('Voice error: ' + e.error, 'bot');
-  };
-
-  recognition.onend = () => {
-    $('mic').textContent = '🎤 నొక్కి అడగండి · Tap and ask';
-  };
-
-  recognition.start();
-}
-
-function stopVoice() {
-  speechSynthesis.cancel();
-
-  if (recognition) {
-    try { recognition.stop(); } catch(e) {}
-  }
-
-  $('mic').textContent = '🎤 నొక్కి అడగండి · Tap and ask';
-}
-
-$('mic').onclick = startVoice;
-
-    return;
-  }
-  const q={next:'next bus',last:'last bus',all:'how many',num:'bus number',fare:'fare'}[topic];
-  const k=r.keys[0];
-  box.textContent=head+answer(`${q} ${k}`)+(topic==='num'?'':'\n\nతెలుగు:\n'+answer(`${q==='next bus'?'':q} ${k} బస్`));
-}
-function pick(group,id){[...$(group).children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id))}
-function button(group,id,label,fn){
-  const b=document.createElement('button');b.textContent=label;b.dataset.id=id;b.setAttribute('aria-pressed','false');
-  b.onclick=()=>{fn();pick(group,id);show();board()};$(group).append(b);
-}
-routes.forEach(r=>button('places',r.en,`${r.te} · ${r.en.replace('the ','')}`,()=>prev=r));
-$('find').oninput=e=>[...$('places').children].forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase()));
-more.forEach(m=>button('places',m.en,`${m.te} · ${m.en}`,()=>{prev=null;$('board').hidden=true;$('info').textContent=noTimes(m)}));
-Object.entries(topics).forEach(([id,label])=>button('topics',id,label,()=>topic=id));
-
-// Approximate coordinates of major points only
-const points=[['JBS',17.447,78.498],['MGBS',17.378,78.483],['Secunderabad',17.434,78.501],['Koti',17.385,78.486],['Kukatpally',17.485,78.411],['Ameerpet',17.437,78.448],['Mehdipatnam',17.395,78.440],['Uppal',17.402,78.560],['LB Nagar',17.346,78.552]];
-$('near').onclick=()=>{
-  if(!navigator.geolocation)return add('లొకేషన్ లేదు · Location not supported.','bot');
-  navigator.geolocation.getCurrentPosition(({coords:c})=>{
-    const km=p=>111*Math.hypot(p[1]-c.latitude,(p[2]-c.longitude)*Math.cos(c.latitude*Math.PI/180));
-    const p=[...points].sort((a,b)=>km(a)-km(b))[0];
-    add(`దగ్గరి ముఖ్య స్టాప్ · Nearest major stop: ${p[0]}, ~${km(p).toFixed(1)} km (approximate, straight line)`,'bot');
-    const l=document.createElement('a');l.textContent='🗺️ దారి · Directions';l.target='_blank';
-    l.href=`https://www.google.com/maps/dir/?api=1&destination=${p[1]},${p[2]}&travelmode=walking`;
-    $('log').append(l);
-  },()=>add('లొకేషన్ అనుమతి ఇవ్వండి · Please allow location access.','bot'));
-};
-$('cond').onclick=()=>{
-  if(!prev)return add('ముందు ఊరు ఎంచుకోండి · Pick a destination first.','bot');
-  $('big').textContent=`${prev.te}\n${prev.en}`;$('big').hidden=false;
-};
+$('from').onchange=$('to').onchange=()=>{if($('from').value&&$('to').value)show(last)};
+const button=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>D&&f();$('btns').append(b)};
+[['next','తర్వాతి బస్ · Next'],['last','చివరి బస్ · Last'],['all','అన్ని సమయాలు · All timings'],['num','బస్ నంబర్ · Bus no.'],['stops','స్టాప్‌లు · Stops'],['fare','ధర · Fare']].forEach(([k,t])=>button(t,()=>show(k)));
+button('📍 దగ్గరి స్టాప్ · Near me',()=>navigator.geolocation.getCurrentPosition(({coords:c})=>{
+  const d=s=>Math.hypot(s[1]-c.latitude,(s[2]-c.longitude)*.954);
+  const s=D.s.reduce((a,b)=>d(b)<d(a)?b:a);$('from').value=s[0];
+  say(`దగ్గరి స్టాప్: ${s[0]}`,`Nearest stop: ${s[0]}, about ${(d(s)*111).toFixed(1)} km`);
+},()=>say('లొకేషన్ అనుమతి ఇవ్వండి.','Please allow location.')));
+button('🪧 కండక్టర్‌కు · Show conductor',()=>{if($('to').value){$('big').textContent=$('to').value;$('big').hidden=false}});
 $('big').onclick=()=>$('big').hidden=true;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('mic').onclick=()=>{
+  if(!SR)return say('ఈ బ్రౌజర్‌లో వాయిస్ లేదు.','Voice is not supported here. Use Chrome.');
+  const r=new SR();r.lang=$('lang').value;
+  r.onstart=()=>$('out').textContent='వింటున్నాను… · Listening…';
+  r.onresult=e=>{const t=e.results[0][0].transcript;$('q').value=t;ask(t)};
+  r.onerror=e=>$('out').textContent=`మైక్ సమస్య · Mic problem: ${e.error}`;
+  try{r.start()}catch(e){$('out').textContent=`Mic problem: ${e.name}`}
+};
+fetch('data.json?v=2').then(r=>r.json()).then(d=>{
+  D=d;
+  keys=[...new Set([...Object.keys(alias),...Object.values(alias),...d.s.map(s=>s[0].toLowerCase())])].filter(k=>k.length>2).sort((a,b)=>b.length-a.length);
+  d.s.forEach(s=>{const o=document.createElement('option');o.value=s[0];$('names').append(o)});
+  $('out').textContent='నమస్తే! ఎక్కడికి వెళ్ళాలి? · Where do you want to go?';
+}).catch(()=>$('out').textContent='data.json లోడ్ కాలేదు · Could not load data.json');
 if(navigator.serviceWorker)navigator.serviceWorker.register('sw.js').catch(()=>{});
-add('నమస్తే! Which bus are you looking for?','bot');
-</script>
-</body>
-</html>
+</script></body></html>
