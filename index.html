@@ -11,15 +11,17 @@ input{width:100%;margin-bottom:8px}
 #out{background:#fff;border-left:6px solid #0f4d38;border-radius:8px;padding:12px;white-space:pre-line;margin:10px 0}
 #big{position:fixed;inset:0;background:#fff;display:grid;place-content:center;text-align:center;font-size:12vw;font-weight:800}
 #big[hidden]{display:none}
+.sug button{display:block;width:100%;text-align:left;margin-bottom:4px}
 </style></head><body>
-<header><h1>Bus Adugu · బస్ అడుగు</h1>హైదరాబాద్ సిటీ బస్సులు · Hyderabad city buses <small>· v3</small></header>
+<header><h1>Bus Adugu · బస్ అడుగు</h1>హైదరాబాద్ సిటీ బస్సులు · Hyderabad city buses <small>· v4</small></header>
 <main>
 <div id="out" aria-live="polite">బస్ సమాచారం లోడ్ అవుతోంది · Loading bus data…</div>
 <button id="mic">🎤 నొక్కి అడగండి · Tap and ask</button>
 <p><select id="lang"><option value="te-IN">తెలుగు · Telugu</option><option value="en-IN">ఇంగ్లీష్ · English</option></select></p>
 <input id="q" placeholder="ప్రశ్న టైప్ చేసి Enter · Type a question, press Enter">
-<input id="from" list="names" placeholder="ఎక్కడి నుంచి · From">
-<input id="to" list="names" placeholder="ఎక్కడికి · To"><datalist id="names"></datalist>
+<input id="from" autocomplete="off" placeholder="ఎక్కడి నుంచి · From">
+<div class="sug"></div>
+<input id="to" autocomplete="off" placeholder="ఎక్కడికి · To"><div class="sug"></div>
 <div class="g" id="btns"></div>
 <p><small>TGSRTC open-data scheduled timings (file dated 25 September 2026). Not live tracking. Fares are estimates from a published city fare chart, and can differ by bus type. No platform data.</small></p>
 </main><div id="big" hidden></div>
@@ -99,6 +101,21 @@ async function ask(q){
 }
 $('q').onkeydown=e=>{if(e.key==='Enter')ask($('q').value)};
 $('from').onchange=$('to').onchange=()=>{if($('from').value&&$('to').value)show(last)};
+// Own suggestion list, because phone browsers handle <datalist> poorly
+['from','to'].forEach(id=>{
+  const box=$(id),list=box.nextElementSibling;
+  if(!list)return;
+  box.oninput=()=>{
+    const v=box.value.trim().toLowerCase();list.textContent='';
+    if(!D||v.length<2)return;
+    D.s.map(s=>s[0]).filter(n=>n.toLowerCase().includes(v)).slice(0,8).forEach(n=>{
+      const b=document.createElement('button');b.textContent=n;
+      b.onclick=()=>{box.value=n;list.textContent='';box.onchange()};
+      list.append(b);
+    });
+  };
+  box.onblur=()=>setTimeout(()=>list.textContent='',300);
+});
 const button=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>D&&f();$('btns').append(b)};
 [['next','తర్వాతి బస్ · Next'],['last','చివరి బస్ · Last'],['all','అన్ని సమయాలు · All timings'],['num','బస్ నంబర్ · Bus no.'],['stops','స్టాప్‌లు · Stops'],['fare','ధర · Fare']].forEach(([k,t])=>button(t,()=>show(k)));
 button('📍 దగ్గరి స్టాప్ · Near me',()=>navigator.geolocation.getCurrentPosition(({coords:c})=>{
@@ -120,7 +137,6 @@ $('mic').onclick=()=>{
 fetch('data.json?v=2').then(r=>r.json()).then(d=>{
   D=d;
   keys=[...new Set([...Object.keys(alias),...Object.values(alias),...d.s.map(s=>s[0].toLowerCase())])].filter(k=>k.length>2).sort((a,b)=>b.length-a.length);
-  d.s.forEach(s=>{const o=document.createElement('option');o.value=s[0];$('names').append(o)});
   $('out').textContent='నమస్తే! ఎక్కడికి వెళ్ళాలి? · Where do you want to go?';
 }).catch(()=>$('out').textContent='data.json లోడ్ కాలేదు · Could not load data.json');
 if(navigator.serviceWorker)navigator.serviceWorker.register('sw.js').catch(()=>{});
