@@ -12,7 +12,7 @@ input{width:100%;margin-bottom:8px}
 #big{position:fixed;inset:0;background:#fff;display:grid;place-content:center;text-align:center;font-size:12vw;font-weight:800}
 #big[hidden]{display:none}
 </style></head><body>
-<header><h1>Bus Adugu · బస్ అడుగు</h1>హైదరాబాద్ సిటీ బస్సులు · Hyderabad city buses</header>
+<header><h1>Bus Adugu · బస్ అడుగు</h1>హైదరాబాద్ సిటీ బస్సులు · Hyderabad city buses <small>· v3</small></header>
 <main>
 <div id="out" aria-live="polite">బస్ సమాచారం లోడ్ అవుతోంది · Loading bus data…</div>
 <button id="mic">🎤 నొక్కి అడగండి · Tap and ask</button>
@@ -25,6 +25,8 @@ input{width:100%;margin-bottom:8px}
 </main><div id="big" hidden></div>
 <script>
 const alias={'నాగోల్':'nagole','సికింద్రాబాద్':'secunderabad','కోఠి':'koti','కోటీ':'koti','ఎయిర్ పోర్ట్':'rgi airport','ఎయిర్‌పోర్ట్':'rgi airport','airport':'rgi airport','ఎంజీబీఎస్':'mgbs','జేబీఎస్':'jubilee bus station','jbs':'jubilee bus station','చార్మినార్':'charminar','అమీర్‌పేట':'ameerpet','మెహదీపట్నం':'mehdipatnam','కూకట్‌పల్లి':'kukatpally','ఎల్బీ నగర్':'lb nagar','దిల్‌సుఖ్‌నగర్':'dilsukhnagar','మియాపూర్':'miyapur','గచ్చిబౌలి':'gachibowli','కొండాపూర్':'kondapur','పటాన్‌చెరు':'patancheru','ఈసీఐఎల్':'ecil','ఉప్పల్':'uppal','హైటెక్ సిటీ':'hitech city','శంషాబాద్':'shamshabad','మేడ్చల్':'medchal','ఘట్‌కేసర్':'ghatkesar'};
+Object.keys(alias).forEach(k=>alias[k.replace(/\u200c/g,'')]=alias[k]);
+const clean=t=>t.toLowerCase().replace(/\u200c/g,'').replace(/\s*(ఎక్స్ ?రోడ్డు|ఎక్స్ ?రోడ్|మెట్రో స్టేషన్|x roads?|metro station)/g,'');
 const $=id=>document.getElementById(id);
 // City fare per 2 km stage (older TGSRTC chart) plus the October 2025 surcharge. Estimates only.
 const chart={Ordinary:[10,10,15,15,15,20,20,20,20,25,25,25,25,25,30,30,30,30,30,35],'Metro Express':[10,15,15,20,20,20,20,25,25,25,25,25,30,30,30,30,30,35,35,35],'Metro Deluxe':[15,15,20,20,20,20,25,25,25,25,25,30,30,35,35,40,40,45,45,45]};
@@ -34,7 +36,7 @@ function fares(km){
   return Object.entries(chart).map(([t,a])=>`${t}: ₹${a[n-1]+(n<=(t==='Metro Deluxe'?1:3)?5:10)}`).join('\n');
 }
 let D,keys=[],last='next',cur=null;
-const group=n=>{n=n.trim().toLowerCase();n=alias[n]||n;const r=new Set();if(n)D.s.forEach((s,i)=>{const x=s[0].toLowerCase();if(x===n||x.startsWith(n+' '))r.add(i)});return r};
+const group=n=>{n=n.trim().toLowerCase().replace(/\u200c/g,'');n=alias[n]||n;const r=new Set();if(n)D.s.forEach((s,i)=>{const x=s[0].toLowerCase();if(x===n||x.startsWith(n+' '))r.add(i)});return r};
 const clock=t=>{t%=1440;const h=Math.floor(t/60);return `${h%12||12}:${String(t%60).padStart(2,'0')} ${h<12?'AM':'PM'}`};
 const now=()=>{const [h,m]=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Kolkata'}).split(':');return h*60+ +m};
 function find(a,b){
@@ -49,6 +51,7 @@ function find(a,b){
 function show(kind){
   last=kind;
   const a=$('from').value,b=$('to').value;
+  if(a&&b&&[...group(a)].some(i=>group(b).has(i)))return say('ఎక్కడి నుంచి, ఎక్కడికి ఒకటే. మళ్ళీ చెప్పండి.','From and To are the same place. Please say it again.');
   if(!a||!b)return say('ఎక్కడి నుంచి, ఎక్కడికి చెప్పండి.','Tell me both From and To.');
   const l=find(a,b);cur=l;
   if(!l.length)return say('ఈ డేటాలో నేరుగా బస్ దొరకలేదు. స్టాప్ పేరు మార్చి చూడండి.',`No direct bus found from ${a} to ${b} in this data. Try another stop name.`);
@@ -70,7 +73,8 @@ function say(te,en){
   const tel=$('lang').value==='te-IN',u=new SpeechSynthesisUtterance(tel?te:en.split('\n')[0]);u.lang=$('lang').value;speechSynthesis.speak(u);
 }
 function parse(q){
-  let s=q.toLowerCase(),a='',b='';
+  let s=clean(q),a='',b='';
+  if(/నుంచి|నుండి|from /.test(s))$('from').value=$('to').value='';
   for(const k of keys){
     const i=s.indexOf(k);if(i<0)continue;
     const before=s.slice(0,i),after=s.slice(i+k.length);
